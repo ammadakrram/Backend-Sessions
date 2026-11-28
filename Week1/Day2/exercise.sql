@@ -28,7 +28,7 @@ REFERENCES dealers(id);
 ALTER TABLE inspections
 ADD CONSTRAINT fk_cars
 FOREIGN KEY (car_id)
-REFERENCES cars(id)
+REFERENCES cars(id);
 
 -- seed 20 dealers
 INSERT INTO dealers (name)
@@ -65,7 +65,7 @@ SELECT id, model FROM cars;
 SELECT * FROM cars
 JOIN inspections
 ON cars.id = inspections.car_id
-WHERE car.model = 'Corolla'
+WHERE cars.model = 'Corolla'
 AND inspections.passed = FALSE;
 --4 All dealerships that have more than 10 corollas
 SELECT dealer_id, COUNT(*) AS count_corolla
@@ -74,7 +74,7 @@ WHERE model = 'Corolla'
 GROUP BY dealer_id
 HAVING COUNT(*) > 10
 ORDER BY count_corolla DESC;
---5 all cars that have no inspection(should return zero for now as all inspection columns have one of the 4 cars)
+--5 all cars named Corolla that have no inspection(should return zero for now as all inspection columns have one of the 4 cars)
 SELECT *
 FROM cars
 LEFT JOIN inspections
