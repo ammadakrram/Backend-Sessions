@@ -91,5 +91,47 @@ ON cars.id = inspections.car_id
 WHERE cars.model = 'Camry'
 AND inspections.id IS NULL;
 
+-- running explain analyze query before index
+\timing on
+
+EXPLAIN ANALYZE
+SELECT * FROM inspections WHERE car_id = 4242;
+-- Output below
+/*
+                                                          QUERY PLAN                                                        
+--------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=1000.00..22227.87 rows=2 width=9) (actual time=2.644..55.445 rows=2 loops=1)
+   Workers Planned: 2
+   Workers Launched: 2
+   ->  Parallel Seq Scan on inspections  (cost=0.00..21227.67 rows=1 width=9) (actual time=14.233..36.132 rows=1 loops=3)
+         Filter: (car_id = 4242)
+         Rows Removed by Filter: 666666
+ Planning Time: 7.478 ms
+ Execution Time: 56.973 ms
+(8 rows)
+
+Time: 77.832 ms
+*/
+-- Thoughts: time to beat is 56.973ms
+-- creating index
+CREATE INDEX idx_inspections_car_id ON inspections (car_id);
+CREATE INDEX idx_cars_dealer_id ON cars (dealer_id);
+-- creating composite index
+CREATE INDEX idx_cars_dealer_model_id ON cars (dealer_id, model);
+-- seeding 1million cars and 2million inspections. Code not shown here as it was written by claude. Not neccessary for the excersise
+-- Rerunning the same query with explain analyze but this time after adding the index
+
+/*
+                                                             QUERY PLAN                                                              
+-------------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using idx_inspections_car_id on inspections  (cost=0.43..11.46 rows=2 width=9) (actual time=0.862..0.886 rows=2 loops=1)
+   Index Cond: (car_id = 4242)
+ Planning Time: 3.739 ms
+ Execution Time: 2.184 ms
+(4 rows)
+
+Time: 27.739 ms
+*/
+-- Thoughts: Executing time went from 56.973ms -> 2.184 ms A 26x IMPROVEMENT!!!
 
 
