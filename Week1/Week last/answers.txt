@@ -1,0 +1,47 @@
+Week 1 test
+
+1. A client retries a POST that timed out. What can go wrong, and how can the server make it safe?
+The request may as well have reached the server and performed its POST operation. Hence, sending it again might duplicate a record. To prevent, we send an idempotency key with the request in its header, with which the database can differentiate btw a new req and a duplicate one.
+
+2. Which status code do you return for a missing record, a failed validation and a user without permission?
+404
+422
+403
+
+3. Write a SQL query for the number of available cars per dealer, only for dealers with more than five.
+SELECT dealder_id, COUNT(*) AS available_count
+FROM cars
+WHERE cars.status = 'Available'
+GROUP BY dealer_id
+HAVING COUNT(*) > 5
+
+4. Why can adding an index make inserts slower?
+Every index on the table must be updated on every insert.
+
+5. What does [3, 1, 2].sort.map { |n| n * 2 }.select(&:even?) return?
+[1,2,3].map { |n| n*2} => [2,4,6].select(&:even) => [2,4,6].select {|n| n if n.is_even?} = [2,4,6]
+
+6. Which of these are truthy in Ruby: 0, "", nil, [], false?
+0, "", []
+
+7. Two buyers accept the same offer at the same moment. Which SQL stops both succeeding, and why isn't a transaction alone enough?
+use SELECT FOR UPDATE inside the transaction. A normal transaction only makes ur statements all in or nothing.
+
+8. Why store prices as decimals, and which constraints would you put on a cars table?
+Floats store numbers in binary and can't accuratly store them. eg 0.1 + 0.2 = 0.30000000004. 
+BigDecimal(0.1) + BigDecimal(0.2) = exactly 0.3
+Constraints on cars table:
+- id: PK
+- dealer_id: FK, NOT NULL
+- Check (on year)
+- VIN (NOT NULL, unique)
+
+9. What is Gemfile.lock for, and what breaks if it isn't committed?
+it contains all the gem versions used locally, if not commited, production can use any version of gem, and they might not be compaitble.
+
+10. Write an RSpec example that checks a method raises NotForSale.
+describe NotForSaleMethod do
+  it 'raises NotForSale' do
+    expect { subject.method_name }.to raise_error(NotForSale)
+  end
+end
