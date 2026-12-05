@@ -2,7 +2,16 @@ class HealthsController < ApplicationController
   ## action for checking
   def show
     puts "Everything is OK"
+    if params[:car_id]
+      car = Car.find(health_params[:car_id])
+      return render json: { status: :ok }
+    end
     render json: { status: :ok }
+  end
+
+  private
+  def health_params
+    params.permit(:car_id)
   end
 end
 
