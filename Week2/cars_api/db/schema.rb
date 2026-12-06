@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_06_102835) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_06_171743) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -21,6 +21,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_06_102835) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "dealer_id", null: false
+    t.integer "price"
+    t.string "status"
     t.index ["dealer_id"], name: "index_cars_on_dealer_id"
   end
 
@@ -30,5 +32,15 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_06_102835) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "inspections", force: :cascade do |t|
+    t.bigint "car_id", null: false
+    t.string "status"
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["car_id"], name: "index_inspections_on_car_id"
+  end
+
   add_foreign_key "cars", "dealers"
+  add_foreign_key "inspections", "cars"
 end
