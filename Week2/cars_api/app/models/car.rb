@@ -1,3 +1,4 @@
 class Car < ApplicationRecord
-  validates :make, :model, :year, presence: true
+  belongs_to :dealer
+  validates :make, :model, :year, :dealer_id,  presence: true
 end
